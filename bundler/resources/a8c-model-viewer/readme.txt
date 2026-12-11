@@ -47,6 +47,7 @@ The plugin includes &lt;model-viewer&gt;, which connects to outside services in 
 * Fix .glb uploads being rejected by recent PHP versions, and check that uploaded .glb and .gltf files are real models.
 * Fix the saved zoom (field of view) not showing to visitors.
 * Fix camera position not saving for models added after the block was inserted.
+* Fix auto-rotation not stopping on the site for visitors who prefer reduced motion, as it already did in the editor.
 * Fix width and height typed in the block settings not being applied, and keep the viewer within its column.
 * Fix upload errors not being shown, and percentage sizes going above 100%.
 * Only load the viewer on pages with the block, instead of every page in classic themes.

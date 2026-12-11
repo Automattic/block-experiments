@@ -24,6 +24,18 @@ function create_block_3d_model_block_block_init() {
 		]
 	);
 
+	// Enqueued by render.php for blocks that auto-rotate.
+	wp_register_script(
+		'a8c-model-viewer-reduced-motion',
+		plugins_url( 'reduced-motion.js', __FILE__ ),
+		[],
+		filemtime( plugin_dir_path( __FILE__ ) . 'reduced-motion.js' ),
+		[
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		]
+	);
+
 	// Script and style handles are set here rather than in block.json, because the
 	// bundler renames the shared handles when packaging the plugin.
 	register_block_type( __DIR__ . '/block.json', [

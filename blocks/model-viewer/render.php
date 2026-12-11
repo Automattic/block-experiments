@@ -56,6 +56,7 @@ if ( isset( $attributes['fieldOfView'] ) && is_numeric( $attributes['fieldOfView
 
 if ( ! empty( $attributes['autoRotate'] ) ) {
 	$model_viewer->set_attribute( 'auto-rotate', true );
+	wp_enqueue_script( 'a8c-model-viewer-reduced-motion' );
 }
 
 printf(
