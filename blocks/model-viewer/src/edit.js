@@ -226,9 +226,10 @@ export function Edit( {
 					notices={ noticeUI }
 					onError={ onUploadError }
 					labels={ {
-						title: __( '3D Model' ),
+						title: __( '3D Model', 'a8c-3d-model-viewer' ),
 						instructions: __(
-							'Show interactive 3D models. Add .gltf or .glb files.'
+							'Show interactive 3D models. Add .gltf or .glb files.',
+							'a8c-3d-model-viewer'
 						),
 					} }
 				/>
@@ -264,12 +265,15 @@ export function Edit( {
 				/>
 			</BlockControls>
 			<InspectorControls>
-				<PanelBody title={ __( 'Settings' ) }>
+				<PanelBody title={ __( 'Settings', 'a8c-3d-model-viewer' ) }>
 					<BaseControl>
 						<Flex>
 							<FlexItem>
 								<BaseControl
-									label={ __( 'Width' ) }
+									label={ __(
+										'Width',
+										'a8c-3d-model-viewer'
+									) }
 									id={ unitControlWidthInputId }
 								>
 									<UnitControl
@@ -296,7 +300,10 @@ export function Edit( {
 							</FlexItem>
 							<FlexItem>
 								<BaseControl
-									label={ __( 'Height' ) }
+									label={ __(
+										'Height',
+										'a8c-3d-model-viewer'
+									) }
 									id={ unitControlHeightInputId }
 								>
 									<UnitControl
@@ -325,28 +332,38 @@ export function Edit( {
 					</BaseControl>
 
 					<ToggleControl
-						label={ __( 'Auto rotate' ) }
+						label={ __( 'Auto rotate', 'a8c-3d-model-viewer' ) }
 						onChange={ toggleAutoRotate }
 						checked={ autoRotate }
 						help={
 							autoRotate &&
 							__(
-								'Rotation will always be disabled for users that prefer reduced motion.'
+								'Rotation will always be disabled for users that prefer reduced motion.',
+								'a8c-3d-model-viewer'
 							)
 						}
 					/>
 
 					<TextareaControl
-						label={ __( 'Alternative text' ) }
+						label={ __(
+							'Alternative text',
+							'a8c-3d-model-viewer'
+						) }
 						value={ alt }
 						onChange={ updateAlt }
 						help={
 							<>
 								<ExternalLink href="https://www.w3.org/WAI/tutorials/images/decision-tree">
-									{ __( 'Describe the 3D model.' ) }
+									{ __(
+										'Describe the 3D model.',
+										'a8c-3d-model-viewer'
+									) }
 								</ExternalLink>
 								<br />
-								{ __( 'Leave empty if decorative.' ) }
+								{ __(
+									'Leave empty if decorative.',
+									'a8c-3d-model-viewer'
+								) }
 							</>
 						}
 					/>

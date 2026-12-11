@@ -24,14 +24,16 @@ function create_block_3d_model_block_block_init() {
 		]
 	);
 
-	register_block_type( 'a8c/model-viewer', [
-		'editor_script' => 'block-experiments',
-		'view_script_handles' => [ 'google-model-viewer' ],
-		'style' => 'block-experiments',
-		'editor_style' => 'block-experiments-editor',
+	// Script and style handles are set here rather than in block.json, because the
+	// bundler renames the block-experiments handles when packaging the plugin.
+	register_block_type( __DIR__ . '/block.json', [
+		'editor_script_handles' => [ 'block-experiments' ],
+		'view_script_handles'   => [ 'google-model-viewer' ],
+		'style_handles'         => [ 'block-experiments' ],
+		'editor_style_handles'  => [ 'block-experiments-editor' ],
 	] );
 
-	wp_set_script_translations( 'block-experiments', 'model-viewer' );
+	wp_set_script_translations( 'block-experiments', 'a8c-3d-model-viewer' );
 }
 add_action( 'init', '\Automattic\A8c\Plugins\Blocks\ModelViewer\create_block_3d_model_block_block_init' );
 
