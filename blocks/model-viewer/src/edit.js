@@ -57,6 +57,7 @@ export function Edit( {
 	setAttributes,
 	isSelected,
 	noticeUI,
+	noticeOperations,
 	toggleSelection,
 } ) {
 	const {
