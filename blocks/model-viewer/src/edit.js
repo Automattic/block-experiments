@@ -167,7 +167,8 @@ export function Edit( {
 
 	function onDimensionChange( dimension, value ) {
 		const filteredValue =
-			[ `${ dimension }Unit` ] === '%' && parseInt( value, 10 ) > 100
+			attributes[ `${ dimension }Unit` ] === '%' &&
+			parseInt( value, 10 ) > 100
 				? 100
 				: value;
 
