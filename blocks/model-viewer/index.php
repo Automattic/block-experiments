@@ -39,6 +39,28 @@ add_action( 'init', '\Automattic\A8c\Plugins\Blocks\ModelViewer\create_block_3d_
 
 
 /**
+ * Format a saved width or height for the viewer's inline style.
+ *
+ * @param mixed  $value    Saved number.
+ * @param mixed  $unit     Saved unit, px or %.
+ * @param string $fallback Value to use when the saved one is missing or invalid.
+ * @return string
+ */
+function get_dimension( $value, $unit, string $fallback ): string {
+	if ( ! is_numeric( $value ) || $value <= 0 || ! in_array( $unit, [ 'px', '%' ], true ) ) {
+		return $fallback;
+	}
+
+	$value = (float) $value;
+
+	if ( '%' === $unit ) {
+		$value = min( 100, $value );
+	}
+
+	return $value . $unit;
+}
+
+/**
  * Model file extensions this block accepts, and their registered MIME types.
  */
 const MODEL_MIME_TYPES = [

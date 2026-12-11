@@ -12,16 +12,10 @@
 			"type": "number"
 		},
 		"src": {
-			"type": "string",
-			"source": "attribute",
-			"selector": "model-viewer",
-			"attribute": "src"
+			"type": "string"
 		},
 		"alt": {
 			"type": "string",
-			"source": "attribute",
-			"selector": "model-viewer",
-			"attribute": "alt",
 			"default": ""
 		},
 		"autoRotate": {
@@ -50,5 +44,6 @@
 	"supports": {
 		"align": true,
 		"html": false
-	}
+	},
+	"render": "file:./render.php"
 }
