@@ -79,12 +79,15 @@ export function Edit( {
 	const [ initialFieldOfView ] = useState( fieldOfView );
 	const [ cameraOrbitObject, setCameraOrbitObject ] = useState( {} );
 
+	// The viewer only mounts once there is a src, so re-run when it changes.
 	useEffect( () => {
-		if ( ! modelViewerRef.current ) {
+		const modelViewer = modelViewerRef.current;
+
+		if ( ! modelViewer ) {
 			return;
 		}
 
-		modelViewerRef.current.addEventListener( 'camera-change', ( event ) => {
+		function onCameraChange( event ) {
 			if ( 'user-interaction' === event.detail.source ) {
 				const newFieldOfView = event.currentTarget.getFieldOfView();
 				const cameraOrbitString = event.currentTarget
@@ -98,8 +101,14 @@ export function Edit( {
 					fieldOfView: newFieldOfView,
 				} );
 			}
-		} );
-	}, [ modelViewerRef ] );
+		}
+
+		modelViewer.addEventListener( 'camera-change', onCameraChange );
+
+		return () => {
+			modelViewer.removeEventListener( 'camera-change', onCameraChange );
+		};
+	}, [ src ] );
 
 	function onSelectModel( media ) {
 		if ( ! media || ! media.url ) {
