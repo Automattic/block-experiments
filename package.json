@@ -15,6 +15,7 @@
 		"bundle": "./build/bundle.sh",
 		"all": "node ./bundler/all.js",
 		"clean": "rm -rf ./build ./plugin",
+		"update-model-viewer": "cp node_modules/@google/model-viewer/dist/model-viewer-umd.min.js blocks/model-viewer/model-viewer.min.js",
 		"lint": "npm run lint-js & npm run lint-php",
 		"lint-js": "wp-scripts lint-js blocks",
 		"lint-php": "composer run lint",
@@ -63,7 +64,7 @@
 		"stringcase": "^4.3.1"
 	},
 	"dependencies": {
-		"@google/model-viewer": "^4.0.0",
+		"@google/model-viewer": "^4.4.0",
 		"@wordpress/block-editor": "^14.13.0",
 		"@wordpress/blocks": "^14.7.0",
 		"classnames": "^2.5.1",

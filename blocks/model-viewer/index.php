@@ -11,20 +11,25 @@ namespace Automattic\A8c\Plugins\Blocks\ModelViewer;
  */
 function create_block_3d_model_block_block_init() {
 
-	register_block_type( 'a8c/model-viewer', [
-		'script' => 'google-model-viewer',
-		'editor_script' => 'block-experiments',
-		'style' => 'block-experiments',
-		'editor_style' => 'block-experiments-editor',
-	] );
-
+	// The UMD build of @google/model-viewer, copied by `yarn update-model-viewer`.
+	// A classic script rather than a module, because the editor iframe only loads classic scripts.
 	wp_register_script(
 		'google-model-viewer',
 		plugins_url( 'model-viewer.min.js', __FILE__ ),
-		[ 'wp-dom-ready' ],
+		[],
 		filemtime( plugin_dir_path( __FILE__ ) . 'model-viewer.min.js' ),
-		true,
+		[
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		]
 	);
+
+	register_block_type( 'a8c/model-viewer', [
+		'editor_script' => 'block-experiments',
+		'view_script_handles' => [ 'google-model-viewer' ],
+		'style' => 'block-experiments',
+		'editor_style' => 'block-experiments-editor',
+	] );
 
 	wp_set_script_translations( 'block-experiments', 'model-viewer' );
 }
@@ -120,23 +125,17 @@ function is_gltf_file( string $file ): bool {
 		&& str_starts_with( $json['asset']['version'], '2.' );
 }
 
-function add_script_type_attribute($tag, $handle, $src) {
-	if ( 'google-model-viewer' !== $handle ) {
-		return $tag;
+/**
+ * Load the viewer in the editor canvas, so the block can show the model while editing.
+ *
+ * The front end only loads it on pages that contain the block, through view_script_handles.
+ */
+function enqueue_editor_viewer() {
+	if ( is_admin() ) {
+		wp_enqueue_script( 'google-model-viewer' );
 	}
-
-	$dom = new \DOMDocument();
-	$dom->loadHTML( $tag );
-
-	/** @var \DOMElement $script */
-	$script = $dom->getElementsByTagName( 'script' )[0];
-	$script->removeAttribute( 'async' );
-	$script->removeAttribute( 'defer' );
-	$script->setAttribute( 'type', 'module' );
-
-	return $dom->saveHTML( $script );
 }
 
-add_filter( 'script_loader_tag', '\Automattic\A8c\Plugins\Blocks\ModelViewer\add_script_type_attribute' , 10, 3 );
+add_action( 'enqueue_block_assets', '\Automattic\A8c\Plugins\Blocks\ModelViewer\enqueue_editor_viewer' );
 add_filter( 'upload_mimes', '\Automattic\A8c\Plugins\Blocks\ModelViewer\allow_media_uploads', 10, 1 );
 add_filter( 'wp_check_filetype_and_ext', '\Automattic\A8c\Plugins\Blocks\ModelViewer\check_model_filetype', 10, 4 );
