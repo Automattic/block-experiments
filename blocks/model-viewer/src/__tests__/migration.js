@@ -74,7 +74,7 @@ describe( 'Model Viewer migration from 1.0.0 static markup', () => {
 
 		expect( console ).toHaveInformed();
 		expect( serialize( block ) ).toBe(
-			`<!-- wp:a8c/model-viewer {"src":"${ SRC }","alt":"A yellow rubber duck","autoRotate":true,"width":400,"widthUnit":"px","height":300,"heightUnit":"px","cameraOrbit":"45deg 60deg 5m","fieldOfView":30} /-->`
+			`<!-- wp:a8c/model-viewer {"src":"${ SRC }","alt":"A yellow rubber duck","autoRotate":true,"width":400,"height":300,"cameraOrbit":"45deg 60deg 5m","fieldOfView":30} /-->`
 		);
 	} );
 } );

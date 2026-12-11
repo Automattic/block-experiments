@@ -26,13 +26,15 @@
 			"type": "number"
 		},
 		"widthUnit": {
-			"type": "string"
+			"type": "string",
+			"default": "px"
 		},
 		"height": {
 			"type": "number"
 		},
 		"heightUnit": {
-			"type": "string"
+			"type": "string",
+			"default": "px"
 		},
 		"cameraOrbit": {
 			"type": "string"

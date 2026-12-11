@@ -14,6 +14,7 @@ import {
 	Flex,
 	FlexItem,
 	withNotices,
+	__experimentalParseQuantityAndUnitFromRawValue as parseQuantityAndUnitFromRawValue,
 	__experimentalUseCustomUnits as useCustomUnits,
 	__experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
@@ -215,14 +216,13 @@ export function Edit( {
 	}
 
 	function onDimensionChange( dimension, value ) {
-		const filteredValue =
-			attributes[ `${ dimension }Unit` ] === '%' &&
-			parseInt( value, 10 ) > 100
-				? 100
-				: value;
+		// Save the unit with the number. Blocks migrated from 1.0.0 may have none yet.
+		const [ quantity, unit = attributes[ `${ dimension }Unit` ] ?? 'px' ] =
+			parseQuantityAndUnitFromRawValue( value );
 
 		setAttributes( {
-			[ dimension ]: parseInt( filteredValue, 10 ),
+			[ dimension ]: unit === '%' && quantity > 100 ? 100 : quantity,
+			[ `${ dimension }Unit` ]: unit,
 		} );
 	}
 

@@ -11,4 +11,6 @@
 .wp-block-a8c-model-viewer__component {
 	width: inherit;
 	height: inherit;
+	// Keep pixel widths inside narrow columns and on small screens.
+	max-width: 100%;
 }
