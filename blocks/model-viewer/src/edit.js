@@ -132,6 +132,8 @@ export function Edit( {
 	}
 
 	function onUploadError( message ) {
+		// Drop the temporary blob preview so the placeholder, and its notice, show again.
+		setAttributes( { id: undefined, src: undefined } );
 		noticeOperations.removeAllNotices();
 		noticeOperations.createErrorNotice( message );
 	}
