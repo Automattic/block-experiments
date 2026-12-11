@@ -7,7 +7,6 @@ import {
 	ExternalLink,
 	PanelBody,
 	ResizableBox,
-	TextControl,
 	TextareaControl,
 	ToggleControl,
 	Flex,
@@ -77,7 +76,6 @@ export function Edit( {
 
 	const [ initialCameraOrbit ] = useState( cameraOrbit );
 	const [ initialFieldOfView ] = useState( fieldOfView );
-	const [ cameraOrbitObject, setCameraOrbitObject ] = useState( {} );
 
 	// The viewer only mounts once there is a src, so re-run when it changes.
 	useEffect( () => {
@@ -93,8 +91,6 @@ export function Edit( {
 				const cameraOrbitString = event.currentTarget
 					.getCameraOrbit()
 					.toString();
-
-				setCameraOrbitObject( event.currentTarget.getCameraOrbit() );
 
 				setAttributes( {
 					cameraOrbit: cameraOrbitString,
@@ -321,10 +317,6 @@ export function Edit( {
 								</BaseControl>
 							</FlexItem>
 						</Flex>
-					</BaseControl>
-
-					<BaseControl>
-						<TextControl type="text" value={ cameraOrbit } />
 					</BaseControl>
 
 					<ToggleControl

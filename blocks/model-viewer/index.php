@@ -1,6 +1,6 @@
 <?php
 /**
- * Jazz it up!
+ * 3D Model Viewer block.
  */
 
 namespace Automattic\A8c\Plugins\Blocks\ModelViewer;
