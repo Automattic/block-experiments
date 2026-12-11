@@ -41,6 +41,8 @@ import {
 	MIN_HEIGHT_UNIT,
 	DEFAULT_HEIGHT,
 	DEFAULT_WIDTH,
+	ALLOWED_MEDIA_TYPES,
+	ACCEPTED_FILE_TYPES,
 } from './utils.js';
 
 /**
@@ -216,8 +218,8 @@ export function Edit( {
 					icon={ <BlockIcon icon={ icon } /> }
 					onSelect={ onSelectModel }
 					onSelectURL={ onSelectURL }
-					accept="*"
-					allowedTypes="model"
+					accept={ ACCEPTED_FILE_TYPES }
+					allowedTypes={ ALLOWED_MEDIA_TYPES }
 					value={ attributes }
 					notices={ noticeUI }
 					onError={ onUploadError }
@@ -252,7 +254,8 @@ export function Edit( {
 				<MediaReplaceFlow
 					mediaId={ id }
 					mediaURL={ src }
-					accept={ [ '*' ] }
+					accept={ ACCEPTED_FILE_TYPES }
+					allowedTypes={ ALLOWED_MEDIA_TYPES }
 					onSelect={ onSelectModel }
 					onSelectURL={ onSelectURL }
 					onError={ onUploadError }

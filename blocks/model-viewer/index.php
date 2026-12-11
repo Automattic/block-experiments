@@ -31,14 +31,93 @@ function create_block_3d_model_block_block_init() {
 add_action( 'init', '\Automattic\A8c\Plugins\Blocks\ModelViewer\create_block_3d_model_block_block_init' );
 
 
-function allow_media_uploads( array $types ): array {
-	// @todo: figure out why content-type is being changed to
-	// application/octet-stream on upload, instead of remaining as
-	// model/gltf+json and model/gltf-binary.
-	$types['gltf'] = 'application/octet-stream';
-	$types['glb']  = 'application/octet-stream';
+/**
+ * Model file extensions this block accepts, and their registered MIME types.
+ */
+const MODEL_MIME_TYPES = [
+	'glb'  => 'model/gltf-binary',
+	'gltf' => 'model/gltf+json',
+];
 
-	return $types;
+function allow_media_uploads( array $types ): array {
+	return array_merge( $types, MODEL_MIME_TYPES );
+}
+
+/**
+ * Validate model uploads by their contents.
+ *
+ * fileinfo reports these files differently depending on the libmagic version
+ * (model/gltf-binary, application/octet-stream, application/json or text/plain),
+ * so core's real MIME check rejects valid files. Check the contents directly.
+ *
+ * @param array      $data     Values for the extension, MIME type, and corrected filename.
+ * @param string     $file     Full path to the uploaded file.
+ * @param string     $filename The name of the file.
+ * @param array|null $mimes    Allowed MIME types keyed by extension, or null for the defaults.
+ * @return array
+ */
+function check_model_filetype( $data, $file, $filename, $mimes ) {
+	$ext = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+
+	if ( ! isset( MODEL_MIME_TYPES[ $ext ] ) ) {
+		return $data;
+	}
+
+	// Respect callers that pass a narrower allow-list.
+	$filetype = wp_check_filetype( $filename, $mimes );
+
+	if ( $filetype['ext'] !== $ext ) {
+		return $data;
+	}
+
+	$is_valid = 'glb' === $ext ? is_glb_file( $file ) : is_gltf_file( $file );
+
+	if ( ! $is_valid ) {
+		return [
+			'ext'             => false,
+			'type'            => false,
+			'proper_filename' => false,
+		];
+	}
+
+	return [
+		'ext'             => $ext,
+		'type'            => $filetype['type'],
+		'proper_filename' => false,
+	];
+}
+
+/**
+ * Whether a file starts with a glTF 2.0 binary header.
+ */
+function is_glb_file( string $file ): bool {
+	$header = file_get_contents( $file, false, null, 0, 12 );
+
+	if ( false === $header || 12 !== strlen( $header ) ) {
+		return false;
+	}
+
+	$fields = unpack( 'a4magic/Vversion', $header );
+
+	return 'glTF' === $fields['magic'] && 2 === $fields['version'];
+}
+
+/**
+ * Whether a file is glTF 2.0 JSON.
+ */
+function is_gltf_file( string $file ): bool {
+	$contents = file_get_contents( $file );
+
+	if ( false === $contents ) {
+		return false;
+	}
+
+	$json = json_decode( $contents, true );
+
+	return is_array( $json )
+		&& isset( $json['asset']['version'] )
+		&& is_string( $json['asset']['version'] )
+		&& str_starts_with( $json['asset']['version'], '2.' );
 }
 
 function add_script_type_attribute($tag, $handle, $src) {
@@ -60,3 +139,4 @@ function add_script_type_attribute($tag, $handle, $src) {
 
 add_filter( 'script_loader_tag', '\Automattic\A8c\Plugins\Blocks\ModelViewer\add_script_type_attribute' , 10, 3 );
 add_filter( 'upload_mimes', '\Automattic\A8c\Plugins\Blocks\ModelViewer\allow_media_uploads', 10, 1 );
+add_filter( 'wp_check_filetype_and_ext', '\Automattic\A8c\Plugins\Blocks\ModelViewer\check_model_filetype', 10, 4 );
