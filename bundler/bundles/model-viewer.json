@@ -1,8 +1,8 @@
 {
 	"blocks": [ "model-viewer" ],
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"labs": true,
 	"name": "A8C 3D Model Viewer",
-	"description": "Show 3D models in an interactive viewer. Add files in .gltf or .glb formats.",
+	"description": "Show 3D models in an interactive viewer. Add .glb, .gltf or .stl files.",
 	"resource": "a8c-model-viewer"
 }

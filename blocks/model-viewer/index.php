@@ -25,7 +25,7 @@ function create_block_3d_model_block_block_init() {
 	);
 
 	// Script and style handles are set here rather than in block.json, because the
-	// bundler renames the block-experiments handles when packaging the plugin.
+	// bundler renames the shared handles when packaging the plugin.
 	register_block_type( __DIR__ . '/block.json', [
 		'editor_script_handles' => [ 'block-experiments' ],
 		'view_script_handles'   => [ 'google-model-viewer' ],
