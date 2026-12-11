@@ -6,7 +6,9 @@ import {
 	BaseControl,
 	ExternalLink,
 	PanelBody,
+	Placeholder,
 	ResizableBox,
+	Spinner,
 	TextareaControl,
 	ToggleControl,
 	Flex,
@@ -23,13 +25,16 @@ import {
 	MediaPlaceholder,
 	MediaReplaceFlow,
 	useBlockProps,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
  */
 import { icon } from './icon';
+import { convertStlToGlb, isStlFile } from './stl-to-glb';
 import {
 	PC_WIDTH_DEFAULT,
 	PX_WIDTH_DEFAULT,
@@ -78,6 +83,11 @@ export function Edit( {
 
 	const [ initialCameraOrbit ] = useState( cameraOrbit );
 	const [ initialFieldOfView ] = useState( fieldOfView );
+	const [ isConverting, setIsConverting ] = useState( false );
+	const mediaUpload = useSelect(
+		( select ) => select( blockEditorStore ).getSettings().mediaUpload,
+		[]
+	);
 
 	// The viewer only mounts once there is a src, so re-run when it changes.
 	useEffect( () => {
@@ -109,6 +119,12 @@ export function Edit( {
 	}, [ src ] );
 
 	function onSelectModel( media ) {
+		// Files that need converting before upload arrive here as a FileList or array.
+		if ( media && ! media.url && media.length ) {
+			uploadModel( media[ 0 ] );
+			return;
+		}
+
 		if ( ! media || ! media.url ) {
 			setAttributes( {
 				id: undefined,
@@ -122,6 +138,30 @@ export function Edit( {
 		setAttributes( {
 			src: media.url,
 			id: media.id,
+		} );
+	}
+
+	async function uploadModel( file ) {
+		let model = file;
+
+		if ( isStlFile( file ) ) {
+			setIsConverting( true );
+
+			try {
+				model = await convertStlToGlb( file );
+			} catch ( error ) {
+				onUploadError( error.message );
+				return;
+			} finally {
+				setIsConverting( false );
+			}
+		}
+
+		mediaUpload( {
+			allowedTypes: ALLOWED_MEDIA_TYPES,
+			filesList: [ model ],
+			onFileChange: ( [ media ] ) => onSelectModel( media ),
+			onError: onUploadError,
 		} );
 	}
 
@@ -213,6 +253,20 @@ export function Edit( {
 		className: 'wp-block-a8c-model-viewer',
 	} );
 
+	if ( isConverting ) {
+		return (
+			<div { ...blockProps }>
+				<Placeholder
+					icon={ <BlockIcon icon={ icon } /> }
+					label={ __( '3D Model', 'a8c-3d-model-viewer' ) }
+				>
+					<Spinner />
+					{ __( 'Converting STL model…', 'a8c-3d-model-viewer' ) }
+				</Placeholder>
+			</div>
+		);
+	}
+
 	if ( ! src ) {
 		return (
 			<div { ...blockProps }>
@@ -222,13 +276,17 @@ export function Edit( {
 					onSelectURL={ onSelectURL }
 					accept={ ACCEPTED_FILE_TYPES }
 					allowedTypes={ ALLOWED_MEDIA_TYPES }
+					// STL files come back through onSelect, to be converted first.
+					handleUpload={ ( files ) =>
+						! Array.from( files ).some( isStlFile )
+					}
 					value={ attributes }
 					notices={ noticeUI }
 					onError={ onUploadError }
 					labels={ {
 						title: __( '3D Model', 'a8c-3d-model-viewer' ),
 						instructions: __(
-							'Show interactive 3D models. Add .gltf or .glb files.',
+							'Show interactive 3D models. Add .glb, .gltf or .stl files.',
 							'a8c-3d-model-viewer'
 						),
 					} }
@@ -259,6 +317,8 @@ export function Edit( {
 					mediaURL={ src }
 					accept={ ACCEPTED_FILE_TYPES }
 					allowedTypes={ ALLOWED_MEDIA_TYPES }
+					// Uploads go through uploadModel, which converts STL files first.
+					handleUpload={ false }
 					onSelect={ onSelectModel }
 					onSelectURL={ onSelectURL }
 					onError={ onUploadError }

@@ -4,8 +4,8 @@
 	"name": "a8c/model-viewer",
 	"title": "3D Model",
 	"category": "widgets",
-	"description": "Show 3D models in an interactive viewer. Add files in .gltf or .glb formats.",
-	"keywords": [ "3d", "model", "gltf", "glb", "ar" ],
+	"description": "Show 3D models in an interactive viewer. Add .glb, .gltf or .stl files.",
+	"keywords": [ "3d", "model", "gltf", "glb", "stl", "ar" ],
 	"textdomain": "a8c-3d-model-viewer",
 	"attributes": {
 		"id": {

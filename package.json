@@ -71,6 +71,7 @@
 		"colord": "^2.9.3",
 		"fast-average-color": "^9.4.0",
 		"perfect-freehand": "1.2.2",
+		"three": "^0.183.2",
 		"tinycolor2": "^1.6.0"
 	},
 	"resolutions": {
