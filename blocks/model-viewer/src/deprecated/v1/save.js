@@ -1,7 +1,6 @@
-import { __ } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
 
-import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from './utils.js';
+import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from '../../utils.js';
 
 export default function save( { attributes } ) {
 	const {

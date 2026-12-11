@@ -1,7 +1,7 @@
 {
 	"name": "a8c/model-viewer",
 	"title": "3D Model",
-	"description": "Show 3D models in an interactive viewer. Add files in .gltf or .glb formats.",
+	"description": "Show 3D models in an interactive viewer. Add .glb, .gltf or .stl files.",
 	"category": "widgets",
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./editor.css",

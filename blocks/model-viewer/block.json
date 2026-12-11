@@ -1,0 +1,51 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "a8c/model-viewer",
+	"title": "3D Model",
+	"category": "widgets",
+	"description": "Show 3D models in an interactive viewer. Add .glb, .gltf or .stl files.",
+	"keywords": [ "3d", "model", "gltf", "glb", "stl", "ar" ],
+	"textdomain": "a8c-3d-model-viewer",
+	"attributes": {
+		"id": {
+			"type": "number"
+		},
+		"src": {
+			"type": "string"
+		},
+		"alt": {
+			"type": "string",
+			"default": ""
+		},
+		"autoRotate": {
+			"type": "boolean",
+			"default": false
+		},
+		"width": {
+			"type": "number"
+		},
+		"widthUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"height": {
+			"type": "number"
+		},
+		"heightUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"cameraOrbit": {
+			"type": "string"
+		},
+		"fieldOfView": {
+			"type": "number"
+		}
+	},
+	"supports": {
+		"align": true,
+		"html": false
+	},
+	"render": "file:./render.php"
+}

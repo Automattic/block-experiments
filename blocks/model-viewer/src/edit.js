@@ -6,13 +6,15 @@ import {
 	BaseControl,
 	ExternalLink,
 	PanelBody,
+	Placeholder,
 	ResizableBox,
-	TextControl,
+	Spinner,
 	TextareaControl,
 	ToggleControl,
 	Flex,
 	FlexItem,
 	withNotices,
+	__experimentalParseQuantityAndUnitFromRawValue as parseQuantityAndUnitFromRawValue,
 	__experimentalUseCustomUnits as useCustomUnits,
 	__experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
@@ -24,13 +26,16 @@ import {
 	MediaPlaceholder,
 	MediaReplaceFlow,
 	useBlockProps,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
  */
 import { icon } from './icon';
+import { convertStlToGlb, isStlFile } from './stl-to-glb';
 import {
 	PC_WIDTH_DEFAULT,
 	PX_WIDTH_DEFAULT,
@@ -42,6 +47,8 @@ import {
 	MIN_HEIGHT_UNIT,
 	DEFAULT_HEIGHT,
 	DEFAULT_WIDTH,
+	ALLOWED_MEDIA_TYPES,
+	ACCEPTED_FILE_TYPES,
 } from './utils.js';
 
 /**
@@ -57,6 +64,7 @@ export function Edit( {
 	setAttributes,
 	isSelected,
 	noticeUI,
+	noticeOperations,
 	toggleSelection,
 } ) {
 	const {
@@ -76,31 +84,48 @@ export function Edit( {
 
 	const [ initialCameraOrbit ] = useState( cameraOrbit );
 	const [ initialFieldOfView ] = useState( fieldOfView );
-	const [ cameraOrbitObject, setCameraOrbitObject ] = useState( {} );
+	const [ isConverting, setIsConverting ] = useState( false );
+	const mediaUpload = useSelect(
+		( select ) => select( blockEditorStore ).getSettings().mediaUpload,
+		[]
+	);
 
+	// The viewer only mounts once there is a src, so re-run when it changes.
 	useEffect( () => {
-		if ( ! modelViewerRef.current ) {
+		const modelViewer = modelViewerRef.current;
+
+		if ( ! modelViewer ) {
 			return;
 		}
 
-		modelViewerRef.current.addEventListener( 'camera-change', ( event ) => {
+		function onCameraChange( event ) {
 			if ( 'user-interaction' === event.detail.source ) {
 				const newFieldOfView = event.currentTarget.getFieldOfView();
 				const cameraOrbitString = event.currentTarget
 					.getCameraOrbit()
 					.toString();
 
-				setCameraOrbitObject( event.currentTarget.getCameraOrbit() );
-
 				setAttributes( {
 					cameraOrbit: cameraOrbitString,
 					fieldOfView: newFieldOfView,
 				} );
 			}
-		} );
-	}, [ modelViewerRef ] );
+		}
+
+		modelViewer.addEventListener( 'camera-change', onCameraChange );
+
+		return () => {
+			modelViewer.removeEventListener( 'camera-change', onCameraChange );
+		};
+	}, [ src ] );
 
 	function onSelectModel( media ) {
+		// Files that need converting before upload arrive here as a FileList or array.
+		if ( media && ! media.url && media.length ) {
+			uploadModel( media[ 0 ] );
+			return;
+		}
+
 		if ( ! media || ! media.url ) {
 			setAttributes( {
 				id: undefined,
@@ -117,6 +142,30 @@ export function Edit( {
 		} );
 	}
 
+	async function uploadModel( file ) {
+		let model = file;
+
+		if ( isStlFile( file ) ) {
+			setIsConverting( true );
+
+			try {
+				model = await convertStlToGlb( file );
+			} catch ( error ) {
+				onUploadError( error.message );
+				return;
+			} finally {
+				setIsConverting( false );
+			}
+		}
+
+		mediaUpload( {
+			allowedTypes: ALLOWED_MEDIA_TYPES,
+			filesList: [ model ],
+			onFileChange: ( [ media ] ) => onSelectModel( media ),
+			onError: onUploadError,
+		} );
+	}
+
 	function onSelectURL( newSrc ) {
 		if ( newSrc !== src ) {
 			setAttributes( { src: newSrc, id: undefined } );
@@ -124,6 +173,8 @@ export function Edit( {
 	}
 
 	function onUploadError( message ) {
+		// Drop the temporary blob preview so the placeholder, and its notice, show again.
+		setAttributes( { id: undefined, src: undefined } );
 		noticeOperations.removeAllNotices();
 		noticeOperations.createErrorNotice( message );
 	}
@@ -165,13 +216,13 @@ export function Edit( {
 	}
 
 	function onDimensionChange( dimension, value ) {
-		const filteredValue =
-			[ `${ dimension }Unit` ] === '%' && parseInt( value, 10 ) > 100
-				? 100
-				: value;
+		// Save the unit with the number. Blocks migrated from 1.0.0 may have none yet.
+		const [ quantity, unit = attributes[ `${ dimension }Unit` ] ?? 'px' ] =
+			parseQuantityAndUnitFromRawValue( value );
 
 		setAttributes( {
-			[ dimension ]: parseInt( filteredValue, 10 ),
+			[ dimension ]: unit === '%' && quantity > 100 ? 100 : quantity,
+			[ `${ dimension }Unit` ]: unit,
 		} );
 	}
 
@@ -202,6 +253,20 @@ export function Edit( {
 		className: 'wp-block-a8c-model-viewer',
 	} );
 
+	if ( isConverting ) {
+		return (
+			<div { ...blockProps }>
+				<Placeholder
+					icon={ <BlockIcon icon={ icon } /> }
+					label={ __( '3D Model', 'a8c-3d-model-viewer' ) }
+				>
+					<Spinner />
+					{ __( 'Converting STL model…', 'a8c-3d-model-viewer' ) }
+				</Placeholder>
+			</div>
+		);
+	}
+
 	if ( ! src ) {
 		return (
 			<div { ...blockProps }>
@@ -209,15 +274,20 @@ export function Edit( {
 					icon={ <BlockIcon icon={ icon } /> }
 					onSelect={ onSelectModel }
 					onSelectURL={ onSelectURL }
-					accept="*"
-					allowedTypes="model"
+					accept={ ACCEPTED_FILE_TYPES }
+					allowedTypes={ ALLOWED_MEDIA_TYPES }
+					// STL files come back through onSelect, to be converted first.
+					handleUpload={ ( files ) =>
+						! Array.from( files ).some( isStlFile )
+					}
 					value={ attributes }
 					notices={ noticeUI }
 					onError={ onUploadError }
 					labels={ {
-						title: __( '3D Model' ),
+						title: __( '3D Model', 'a8c-3d-model-viewer' ),
 						instructions: __(
-							'Show interactive 3D models. Add .gltf or .glb files.'
+							'Show interactive 3D models. Add .glb, .gltf or .stl files.',
+							'a8c-3d-model-viewer'
 						),
 					} }
 				/>
@@ -245,19 +315,25 @@ export function Edit( {
 				<MediaReplaceFlow
 					mediaId={ id }
 					mediaURL={ src }
-					accept={ [ '*' ] }
+					accept={ ACCEPTED_FILE_TYPES }
+					allowedTypes={ ALLOWED_MEDIA_TYPES }
+					// Uploads go through uploadModel, which converts STL files first.
+					handleUpload={ false }
 					onSelect={ onSelectModel }
 					onSelectURL={ onSelectURL }
 					onError={ onUploadError }
 				/>
 			</BlockControls>
 			<InspectorControls>
-				<PanelBody title={ __( 'Settings' ) }>
+				<PanelBody title={ __( 'Settings', 'a8c-3d-model-viewer' ) }>
 					<BaseControl>
 						<Flex>
 							<FlexItem>
 								<BaseControl
-									label={ __( 'Width' ) }
+									label={ __(
+										'Width',
+										'a8c-3d-model-viewer'
+									) }
 									id={ unitControlWidthInputId }
 								>
 									<UnitControl
@@ -284,7 +360,10 @@ export function Edit( {
 							</FlexItem>
 							<FlexItem>
 								<BaseControl
-									label={ __( 'Height' ) }
+									label={ __(
+										'Height',
+										'a8c-3d-model-viewer'
+									) }
 									id={ unitControlHeightInputId }
 								>
 									<UnitControl
@@ -312,33 +391,39 @@ export function Edit( {
 						</Flex>
 					</BaseControl>
 
-					<BaseControl>
-						<TextControl type="text" value={ cameraOrbit } />
-					</BaseControl>
-
 					<ToggleControl
-						label={ __( 'Auto rotate' ) }
+						label={ __( 'Auto rotate', 'a8c-3d-model-viewer' ) }
 						onChange={ toggleAutoRotate }
 						checked={ autoRotate }
 						help={
 							autoRotate &&
 							__(
-								'Rotation will always be disabled for users that prefer reduced motion.'
+								'Rotation will always be disabled for users that prefer reduced motion.',
+								'a8c-3d-model-viewer'
 							)
 						}
 					/>
 
 					<TextareaControl
-						label={ __( 'Alternative text' ) }
+						label={ __(
+							'Alternative text',
+							'a8c-3d-model-viewer'
+						) }
 						value={ alt }
 						onChange={ updateAlt }
 						help={
 							<>
 								<ExternalLink href="https://www.w3.org/WAI/tutorials/images/decision-tree">
-									{ __( 'Describe the 3D model.' ) }
+									{ __(
+										'Describe the 3D model.',
+										'a8c-3d-model-viewer'
+									) }
 								</ExternalLink>
 								<br />
-								{ __( 'Leave empty if decorative.' ) }
+								{ __(
+									'Leave empty if decorative.',
+									'a8c-3d-model-viewer'
+								) }
 							</>
 						}
 					/>

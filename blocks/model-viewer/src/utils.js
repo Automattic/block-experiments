@@ -8,3 +8,5 @@ export const MIN_WIDTH = 220;
 export const MIN_WIDTH_UNIT = 'px';
 export const MIN_HEIGHT = 220;
 export const MIN_HEIGHT_UNIT = 'px';
+export const ALLOWED_MEDIA_TYPES = [ 'model' ];
+export const ACCEPTED_FILE_TYPES = '.glb,.gltf,.stl';
